@@ -88,3 +88,7 @@ Tests build a small fake database and never touch a real one.
 
 Provided as is, under the MIT license. Issues and pull requests are welcome, but there is no
 support commitment.
+
+## Built by Digitizer
+
+This project is built and maintained by [Digitizer](https://www.digitizer.studio).
