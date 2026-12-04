@@ -16,8 +16,10 @@ A small, **read-only** [MCP](https://modelcontextprotocol.io) server that lets A
 
 ## Requirements
 
-- macOS with the WhatsApp desktop app signed in (personal WhatsApp; WhatsApp Business keeps no chat
-  database here).
+- macOS with the regular WhatsApp desktop app (WhatsApp.app) signed in. Personal and Business
+  **accounts** both work through it: the chats are in the default container below.
+  The separate WhatsApp Business app for Mac is untested. If it keeps its chats in another
+  container, point `WA_LOCAL_READER_CONTAINER` at that container.
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 - For `transcribe_voice` only: `ffmpeg`, `whisper-cli` (whisper.cpp) and a model file, e.g.
   `brew install ffmpeg whisper-cpp` and `ggml-large-v3-turbo.bin` in `~/.cache/whisper-cpp/`.
