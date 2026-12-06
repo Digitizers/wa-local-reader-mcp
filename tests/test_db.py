@@ -16,6 +16,16 @@ def test_find_chats_by_name_and_number(db):
     assert [c["chat_id"] for c in db.find_chats("9725000")] == [3]
 
 
+def test_find_chats_by_digits_matches_lid_chat_name(db):
+    # LID chat: number only in the name, wrapped in bidi marks with U+2011 hyphens.
+    assert [c["chat_id"] for c in db.find_chats("1234567")] == [4]
+    assert [c["chat_id"] for c in db.find_chats("+972 54-123-4567")] == [4]
+    assert [c["chat_id"] for c in db.find_chats("054 1234567")] == []
+    # A digit query still finds phone JIDs; a non-digit query keeps plain substring matching.
+    assert [c["chat_id"] for c in db.find_chats("972500")] == [3]
+    assert db.find_chats("54x1234") == []
+
+
 def test_find_chats_escapes_like_wildcards(db):
     assert [c["chat_id"] for c in db.find_chats("100%_")] == [2]
     # Unescaped, "%" and "_" would match every chat; escaped they match only the literal characters.

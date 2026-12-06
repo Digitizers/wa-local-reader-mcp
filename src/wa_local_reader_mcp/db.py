@@ -15,6 +15,7 @@ stays open between calls and WhatsApp's checkpoints are never held back.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import threading
 import urllib.parse
@@ -56,6 +57,16 @@ def container_path() -> Path:
 def _like_pattern(text: str) -> str:
     escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
+
+
+_DIGIT_QUERY = re.compile(r"^\+?[\d\s-]+$")
+
+
+def _digits_only(text: str | None) -> str | None:
+    """ASCII digits of ``text``; drops bidi marks, non-breaking hyphens and spaces."""
+    if text is None:
+        return None
+    return "".join(ch for ch in text if "0" <= ch <= "9")
 
 
 def _to_local_iso(apple_seconds: float | None) -> str | None:
@@ -125,6 +136,7 @@ class WhatsAppDB:
         uri = "file:" + urllib.parse.quote(str(self.db_path)) + "?mode=ro"
         conn = sqlite3.connect(uri, uri=True, timeout=5, isolation_level=None, check_same_thread=False)
         conn.execute("PRAGMA query_only = 1")
+        conn.create_function("wa_digits", 1, _digits_only, deterministic=True)
         try:
             _check_schema(conn)
         except Exception:
@@ -165,15 +177,20 @@ class WhatsAppDB:
             raise WhatsAppError("Give part of a chat name or phone number.")
         limit = max(1, min(int(limit), MAX_CHATS))
         pattern = _like_pattern(query)
+        # Phone-like queries also match on digits alone: LID chats keep the number only in the
+        # name, formatted with bidi marks and U+2011 hyphens, so a plain substring match misses it.
+        digits = _digits_only(query) if _DIGIT_QUERY.match(query) else ""
         rows = self._query(
             """
             SELECT Z_PK, ZPARTNERNAME, ZCONTACTJID, ZLASTMESSAGEDATE
             FROM ZWACHATSESSION
             WHERE ZPARTNERNAME LIKE ? ESCAPE '\\' OR ZCONTACTJID LIKE ? ESCAPE '\\'
+               OR (? != '' AND (instr(wa_digits(ZPARTNERNAME), ?) > 0
+                                OR instr(wa_digits(ZCONTACTJID), ?) > 0))
             ORDER BY ZLASTMESSAGEDATE DESC
             LIMIT ?
             """,
-            (pattern, pattern, limit),
+            (pattern, pattern, digits, digits, digits, limit),
         )
         return [
             {

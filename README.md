@@ -40,7 +40,7 @@ data from other apps. Allow it once.
 
 | Tool | What it does |
 |---|---|
-| `find_chats(query, limit=10)` | Chats whose name or number contains `query` (max 25), newest activity first. |
+| `find_chats(query, limit=10)` | Chats whose name or number contains `query` (max 25), newest activity first. A phone-like query (digits, `+`, spaces, hyphens) also matches on digits alone, so it finds LID chats whose name is a formatted number. |
 | `read_chat(chat_id, limit=20, before_message_id=None, before=None)` | Latest messages of one chat, oldest first (max 50 per call). Page back with the returned `next_before_message_id`; `before` (ISO local time) jumps to a date. |
 | `transcribe_voice(message_id, language="he")` | Transcribes one voice note locally. Temporary files are deleted. Use `"en"`, `"auto"`, etc. |
 
