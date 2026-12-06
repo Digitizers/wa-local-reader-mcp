@@ -40,6 +40,7 @@ def container(tmp_path: Path) -> Path:
             (1, "נועה כהן - יוגה", "111@lid", apple("2026-03-05T08:15:00")),
             (2, "Team 100%_done", "222@g.us", apple("2026-03-04T12:00:00")),
             (3, None, "972500000000@s.whatsapp.net", apple("2026-02-01T09:00:00")),
+            (4, "\u202a+972 54\u20111234\u2011567\u202c", "444@lid", apple("2026-01-15T10:00:00")),
         ],
     )
     conn.execute("INSERT INTO ZWAGROUPMEMBER VALUES (1, 'Dana', NULL, '333@lid')")
